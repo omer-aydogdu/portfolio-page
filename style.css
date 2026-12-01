@@ -2,8 +2,15 @@
    Design tokens — change colors, fonts and borders here
    ========================================================== */
 :root {
+  /* Theme colors (these swap in dark mode, see below) */
   --paper: #fff6e0;        /* page background: warm cream */
-  --ink: #000;             /* text, borders and shadows */
+  --ink: #000;             /* default text */
+  --line: #000;            /* borders and shadows */
+  --surface: #fff;         /* neutral cards and buttons */
+  --dot: #000;             /* background dot grid */
+
+  /* Fixed colors (same in both themes) */
+  --black: #000;           /* text on bright colors, tags */
   --white: #fff;
 
   /* Loud, deliberately clashing palette */
@@ -17,14 +24,38 @@
   --display: "Archivo Black", "Arial Black", Impact, sans-serif;
   --sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 
-  --border: 3px solid var(--ink);      /* the heavy outline on everything */
-  --shadow: 8px 8px 0 var(--ink);      /* hard, unblurred offset shadow */
-  --shadow-sm: 4px 4px 0 var(--ink);
+  --border: 3px solid var(--line);     /* the heavy outline on everything */
+  --shadow: 8px 8px 0 var(--line);     /* hard, unblurred offset shadow */
+  --shadow-sm: 4px 4px 0 var(--line);
   --radius: 0;                         /* square corners; try 12px for a softer take */
 
   --measure: 72rem;                    /* maximum page width */
   --gutter: clamp(1rem, 4vw, 3rem);    /* side padding */
   --space: clamp(2.5rem, 6vw, 4.5rem); /* space between blocks */
+
+  color-scheme: light;
+}
+
+/* Dark theme: cream outlines and shadows on near-black.
+   Used when the visitor's system is dark (unless they picked light),
+   or when they pick dark with the toggle. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #131313;
+    --ink: #fff6e0;
+    --line: #fff6e0;
+    --surface: #232323;
+    --dot: #3b3b3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #131313;
+  --ink: #fff6e0;
+  --line: #fff6e0;
+  --surface: #232323;
+  --dot: #3b3b3b;
+  color-scheme: dark;
 }
 
 /* ==========================================================
@@ -40,7 +71,7 @@ body {
   margin: 0;
   background-color: var(--paper);
   /* subtle dot grid behind everything */
-  background-image: radial-gradient(var(--ink) 1px, transparent 1.2px);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.2px);
   background-size: 22px 22px;
   background-attachment: fixed;
   color: var(--ink);
@@ -57,7 +88,7 @@ a { color: inherit; }
   outline-offset: 3px;
 }
 
-::selection { background: var(--ink); color: var(--yellow); }
+::selection { background: var(--yellow); color: var(--black); }
 
 main,
 .masthead,
@@ -73,22 +104,40 @@ main {
   gap: var(--space);
 }
 
+/* Anything sitting on a bright color always uses black text */
+.intro,
+.eyebrow,
+#about,
+#experience,
+.contact,
+.work-list li,
+.quote footer {
+  color: var(--black);
+}
+
 /* A reusable "chunky button" feel: pushes down on hover */
 .masthead nav a,
-.links a {
+.links a,
+.theme-toggle {
   display: inline-block;
   padding: 0.5rem 1rem;
+  background: var(--surface);
+  color: var(--ink);
   border: var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
+  font: inherit;
   font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 .masthead nav a:hover,
-.links a:hover {
+.links a:hover,
+.theme-toggle:hover {
   transform: translate(4px, 4px);
-  box-shadow: 0 0 0 var(--ink);
+  box-shadow: 0 0 0 var(--line);
+  color: var(--black);
 }
 
 /* ==========================================================
@@ -106,13 +155,21 @@ main {
 .wordmark {
   display: inline-block;
   padding: 0.35rem 0.8rem;
-  background: var(--ink);
+  background: var(--black);
   color: var(--yellow);
+  border: var(--border);   /* invisible in light mode, a cream outline in dark */
   font-family: var(--display);
   font-size: 1.25rem;
   text-transform: uppercase;
   text-decoration: none;
   transform: rotate(-2deg);
+}
+
+.masthead-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .masthead nav {
@@ -121,11 +178,17 @@ main {
   gap: 0.75rem;
   font-size: 0.9375rem;
 }
-.masthead nav a { background: var(--white); }
 .masthead nav a:nth-child(1):hover { background: var(--yellow); }
 .masthead nav a:nth-child(2):hover { background: var(--pink); }
 .masthead nav a:nth-child(3):hover { background: var(--green); }
 .masthead nav a:nth-child(4):hover { background: var(--lilac); }
+
+.theme-toggle {
+  font-size: 0.9375rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+.theme-toggle:hover { background: var(--orange); }
 
 /* ==========================================================
    Intro
@@ -137,7 +200,7 @@ main {
   background: var(--yellow);
   border: var(--border);
   border-radius: var(--radius);
-  box-shadow: 12px 12px 0 var(--ink);
+  box-shadow: 12px 12px 0 var(--line);
 }
 
 .eyebrow {
@@ -145,7 +208,7 @@ main {
   margin: 0 0 1.75rem;
   padding: 0.3rem 0.8rem;
   background: var(--pink);
-  border: var(--border);
+  border: 3px solid var(--black);
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -176,9 +239,10 @@ h1 em {
   margin: 2rem 0 0;
   max-width: 36rem;
   padding: 1rem 1.25rem;
-  background: var(--white);
-  border: var(--border);
-  box-shadow: var(--shadow-sm);
+  background: var(--surface);
+  color: var(--ink);
+  border: 3px solid var(--black);
+  box-shadow: 4px 4px 0 var(--black);
   font-size: clamp(1.05rem, 1.8vw, 1.2rem);
   font-weight: 500;
 }
@@ -191,7 +255,7 @@ h1 em {
   grid-template-columns: 1fr;
   gap: 1.5rem;
   padding: clamp(1.5rem, 4vw, 3rem);
-  background: var(--white);
+  background: var(--surface);
   border: var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -209,7 +273,7 @@ h1 em {
   justify-self: start;
   margin: 0;
   padding: 0.4rem 0.8rem;
-  background: var(--ink);
+  background: var(--black);
   color: var(--white);
   font-family: var(--display);
   font-weight: 400;
@@ -260,7 +324,7 @@ h1 em {
 }
 .work-list li:hover {
   transform: translate(-3px, -3px);
-  box-shadow: 7px 7px 0 var(--ink);
+  box-shadow: 7px 7px 0 var(--line);
 }
 .work-list li:nth-child(3n+1) { background: var(--yellow); }
 .work-list li:nth-child(3n+2) { background: var(--orange); }
@@ -269,7 +333,7 @@ h1 em {
 .work-year {
   padding: 0.2rem 0.55rem;
   background: var(--white);
-  border: var(--border);
+  border: 3px solid var(--black);
   font-size: 0.875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -310,8 +374,7 @@ h1 em {
   margin-top: 1.5rem;
   padding: 0.3rem 0.7rem;
   background: var(--yellow);
-  color: var(--ink);
-  border: var(--border);
+  border: 3px solid var(--black);
   font-size: 0.875rem;
   font-weight: 700;
 }
@@ -320,15 +383,16 @@ h1 em {
    Experience
    ========================================================== */
 .timeline {
-  background: var(--white);
-  border: var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border: 3px solid var(--black);
 }
 .timeline > div {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0.25rem;
   padding: 1rem 1.25rem;
-  border-bottom: var(--border);
+  border-bottom: 3px solid var(--black);
 }
 .timeline > div:last-child { border-bottom: 0; }
 
@@ -362,8 +426,12 @@ h1 em {
   flex-wrap: wrap;
   gap: 1rem;
 }
-.links a { background: var(--white); }
-.links a:hover { background: var(--yellow); }
+/* On the green card, buttons keep black outlines in both themes */
+.links a {
+  border-color: var(--black);
+  box-shadow: 4px 4px 0 var(--black);
+}
+.links a:hover { background: var(--yellow); box-shadow: 0 0 0 var(--black); }
 
 /* ==========================================================
    Footer
@@ -375,8 +443,9 @@ h1 em {
   display: inline-block;
   margin: 0;
   padding: 0.5rem 0.9rem;
-  background: var(--ink);
+  background: var(--black);
   color: var(--yellow);
+  border: var(--border);   /* invisible in light mode, a cream outline in dark */
   font-size: 0.875rem;
   font-weight: 700;
 }
